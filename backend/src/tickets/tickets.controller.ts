@@ -9,12 +9,21 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+import {
+  ApiCookieAuth,
+  ApiOperation,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard.js';
 import type { PublicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
 import { Roles } from '../auth/roles.decorator.js';
 import { RolesGuard } from '../auth/roles.guard.js';
+import { ApiZodBody } from '../common/swagger.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
+import { TicketCategory, TicketStatus } from '../generated/prisma/client.js';
 import {
   createTicketSchema,
   listTicketsQuerySchema,
@@ -26,12 +35,18 @@ import {
 import { TicketsService } from './tickets.service.js';
 
 // All ticket routes require a logged-in user
+@ApiTags('tickets')
+@ApiCookieAuth()
+@ApiResponse({ status: 401, description: 'Not authenticated' })
 @Controller('tickets')
 @UseGuards(AuthGuard)
 export class TicketsController {
   constructor(private readonly tickets: TicketsService) {}
 
   @Post()
+  @ApiOperation({ summary: 'Create a ticket' })
+  @ApiZodBody(createTicketSchema)
+  @ApiResponse({ status: 201, description: 'Ticket created' })
   create(
     @CurrentUser() user: PublicUser,
     @Body(new ZodValidationPipe(createTicketSchema)) dto: CreateTicketDto,
@@ -40,6 +55,9 @@ export class TicketsController {
   }
 
   @Get()
+  @ApiOperation({ summary: 'List tickets (USER: own, SUPPORT: all)' })
+  @ApiQuery({ name: 'status', required: false, enum: TicketStatus })
+  @ApiQuery({ name: 'category', required: false, enum: TicketCategory })
   findAll(
     @CurrentUser() user: PublicUser,
     @Query(new ZodValidationPipe(listTicketsQuerySchema)) query: ListTicketsQuery,
@@ -48,6 +66,8 @@ export class TicketsController {
   }
 
   @Get(':id')
+  @ApiOperation({ summary: 'Get a ticket (author or SUPPORT)' })
+  @ApiResponse({ status: 404, description: 'Not found or not yours' })
   findOne(
     @CurrentUser() user: PublicUser,
     @Param('id', ParseUUIDPipe) id: string,
@@ -56,6 +76,10 @@ export class TicketsController {
   }
 
   @Patch(':id/status')
+  @ApiOperation({ summary: 'Change ticket status (SUPPORT only)' })
+  @ApiZodBody(updateTicketStatusSchema)
+  @ApiResponse({ status: 403, description: 'Not SUPPORT' })
+  @ApiResponse({ status: 404, description: 'Ticket not found' })
   @UseGuards(RolesGuard)
   @Roles(['SUPPORT'])
   updateStatus(

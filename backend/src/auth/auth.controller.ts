@@ -8,7 +8,14 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import {
+  ApiCookieAuth,
+  ApiOperation,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Response } from 'express';
+import { ApiZodBody } from '../common/swagger.js';
 import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import {
   AUTH_COOKIE,
@@ -27,6 +34,7 @@ import type { PublicUser } from './auth.types.js';
 import { CurrentUser } from './current-user.decorator.js';
 import { TokenService } from './token.service.js';
 
+@ApiTags('auth')
 @Controller('auth')
 export class AuthController {
   constructor(
@@ -35,6 +43,11 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @ApiOperation({ summary: 'Register a new user (role USER) and set the auth cookie' })
+  @ApiZodBody(registerSchema)
+  @ApiResponse({ status: 201, description: 'User created, cookie set' })
+  @ApiResponse({ status: 400, description: 'Validation failed' })
+  @ApiResponse({ status: 409, description: 'Email already taken' })
   async register(
     @Body(new ZodValidationPipe(registerSchema)) dto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
@@ -45,6 +58,10 @@ export class AuthController {
   }
 
   @Post('login')
+  @ApiOperation({ summary: 'Log in and set the auth cookie' })
+  @ApiZodBody(loginSchema)
+  @ApiResponse({ status: 200, description: 'Logged in, cookie set' })
+  @ApiResponse({ status: 401, description: 'Invalid email or password' })
   @HttpCode(HttpStatus.OK)
   async login(
     @Body(new ZodValidationPipe(loginSchema)) dto: LoginDto,
@@ -56,12 +73,17 @@ export class AuthController {
   }
 
   @Post('logout')
+  @ApiOperation({ summary: 'Clear the auth cookie' })
+  @ApiResponse({ status: 204, description: 'Logged out' })
   @HttpCode(HttpStatus.NO_CONTENT)
   logout(@Res({ passthrough: true }) res: Response): void {
     res.clearCookie(AUTH_COOKIE, authCookieOptions);
   }
 
   @Get('me')
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Current user' })
+  @ApiResponse({ status: 401, description: 'Not authenticated' })
   @UseGuards(AuthGuard)
   me(@CurrentUser() user: PublicUser): PublicUser {
     return user;
