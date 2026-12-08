@@ -1,1 +1,1 @@
-export { TicketChat } from "./ui/TicketChat";
+export { TicketChat } from "./components/TicketChat";

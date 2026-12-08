@@ -1,21 +1,8 @@
-export const TICKET_STATUSES = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
+import type { TICKET_CATEGORIES, TICKET_STATUSES } from "../constants";
+
+// Union types are derived from the constant arrays, so they never go out of sync
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
-
-export const TICKET_CATEGORIES = ["TECHNICAL", "BILLING", "OTHER"] as const;
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
-
-export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
-  OPEN: "Відкрите",
-  IN_PROGRESS: "В роботі",
-  RESOLVED: "Вирішене",
-  CLOSED: "Закрите",
-};
-
-export const TICKET_CATEGORY_LABELS: Record<TicketCategory, string> = {
-  TECHNICAL: "Технічна проблема",
-  BILLING: "Оплата",
-  OTHER: "Інше",
-};
 
 export type TicketAuthor = {
   id: string;

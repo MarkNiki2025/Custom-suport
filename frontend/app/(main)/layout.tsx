@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { RequireAuth } from "@/features/auth";
+import { RequireAuth } from "@/components";
 import { Header } from "@/widgets/header";
 
 // Layout for pages that need a logged-in user: header + content

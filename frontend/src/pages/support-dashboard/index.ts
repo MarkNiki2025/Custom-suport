@@ -1,1 +1,1 @@
-export { SupportDashboardPage } from "./ui/SupportDashboardPage";
+export { SupportDashboardPage } from "./components/SupportDashboardPage";

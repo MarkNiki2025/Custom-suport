@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { TicketsController } from './tickets.controller.js';
-import { TicketsService } from './tickets.service.js';
+import { TicketsService } from './services/tickets.service.js';
 
 @Module({
   imports: [AuthModule],

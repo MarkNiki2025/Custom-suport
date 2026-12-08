@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { AuthController } from './auth.controller.js';
-import { AuthGuard } from './auth.guard.js';
-import { AuthService } from './auth.service.js';
-import { RolesGuard } from './roles.guard.js';
-import { TokenService } from './token.service.js';
+import { AuthGuard } from './guards/auth.guard.js';
+import { AuthService } from './services/auth.service.js';
+import { RolesGuard } from './guards/roles.guard.js';
+import { TokenService } from './services/token.service.js';
 
 @Module({
   controllers: [AuthController],

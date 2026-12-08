@@ -1,4 +1,4 @@
-import { routes } from "@/shared/config";
+import { routes } from "@/constants";
 import type { Role } from "../model/types";
 
 // Where a user lands after login: support goes to the dashboard

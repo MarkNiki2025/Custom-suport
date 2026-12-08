@@ -20,13 +20,13 @@ import {
   AUTH_TTL_SECONDS,
   authCookieOptions,
 } from './auth.constants.js';
-import { AuthGuard } from './auth.guard.js';
-import { AuthService } from './auth.service.js';
+import { AuthGuard } from './guards/auth.guard.js';
+import { AuthService } from './services/auth.service.js';
 import type { PublicUser } from './auth.types.js';
-import { CurrentUser } from './current-user.decorator.js';
+import { CurrentUser } from './decorators/current-user.decorator.js';
 import { LoginDto } from './dto/login.dto.js';
 import { RegisterDto } from './dto/register.dto.js';
-import { TokenService } from './token.service.js';
+import { TokenService } from './services/token.service.js';
 
 @ApiTags('auth')
 @Controller('auth')

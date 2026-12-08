@@ -10,7 +10,7 @@ export {
   TICKET_CATEGORY_LABELS,
   TICKET_STATUSES,
   TICKET_STATUS_LABELS,
-} from "./model/types";
+} from "./constants";
 export {
   createTicketSchema,
   updateTicketStatusSchema,
@@ -19,5 +19,3 @@ export {
 } from "./model/schemas";
 export { createTicket, getTicket, getTickets, updateTicketStatus } from "./api/ticket.api";
 export { ticketKeys, useTicketQuery, useTicketsQuery } from "./api/ticket.queries";
-export { TicketCard } from "./ui/TicketCard";
-export { TicketStatusBadge } from "./ui/TicketStatusBadge";

@@ -13,11 +13,11 @@ import {
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { AuthGuard } from '../auth/auth.guard.js';
+import { AuthGuard } from '../auth/guards/auth.guard.js';
 import type { PublicUser } from '../auth/auth.types.js';
-import { CurrentUser } from '../auth/current-user.decorator.js';
+import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { CreateMessageDto } from './dto/create-message.dto.js';
-import { MessagesService } from './messages.service.js';
+import { MessagesService } from './services/messages.service.js';
 
 // Messages are nested under a ticket: /tickets/:ticketId/messages
 @ApiTags('messages')

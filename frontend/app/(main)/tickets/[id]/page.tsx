@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { TicketDetailsPage } from "@/pages/ticket-details";
-import { PageLoader } from "@/shared/ui";
+import { PageLoader } from "@/components";
 
 // TicketDetailsPage reads the id with useParams(); with cacheComponents enabled
 // that hook must be inside a Suspense boundary

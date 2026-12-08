@@ -1,1 +1,1 @@
-export { NewTicketPage } from "./ui/NewTicketPage";
+export { NewTicketPage } from "./components/NewTicketPage";

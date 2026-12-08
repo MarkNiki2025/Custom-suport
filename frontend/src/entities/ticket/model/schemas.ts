@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TICKET_CATEGORIES, TICKET_STATUSES } from "./types";
+import { TICKET_CATEGORIES, TICKET_STATUSES } from "../constants";
 
 // Mirrors the backend rules, so the form shows errors before sending
 export const createTicketSchema = z.object({

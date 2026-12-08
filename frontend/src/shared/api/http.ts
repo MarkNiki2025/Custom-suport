@@ -1,4 +1,4 @@
-import { API_URL } from "@/shared/config";
+import { API_URL } from "@/constants";
 
 // Error thrown for any non-2xx response; keeps the status and the response body
 export class ApiError extends Error {
