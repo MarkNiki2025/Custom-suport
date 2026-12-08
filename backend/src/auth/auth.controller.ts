@@ -73,8 +73,11 @@ export class AuthController {
   }
 
   @Post('logout')
-  @ApiOperation({ summary: 'Clear the auth cookie' })
+  @UseGuards(AuthGuard)
+  @ApiCookieAuth()
+  @ApiOperation({ summary: 'Clear the auth cookie (logged-in users only)' })
   @ApiResponse({ status: 204, description: 'Logged out' })
+  @ApiResponse({ status: 401, description: 'Not authenticated' })
   @HttpCode(HttpStatus.NO_CONTENT)
   logout(@Res({ passthrough: true }) res: Response): void {
     res.clearCookie(AUTH_COOKIE, authCookieOptions);

@@ -28,6 +28,14 @@ export class TicketsService {
         status: query.status,
         category: query.category,
         ...(isSupport(user) ? {} : { authorId: user.id }),
+        ...(query.search
+          ? {
+              OR: [
+                { title: { contains: query.search, mode: 'insensitive' as const } },
+                { description: { contains: query.search, mode: 'insensitive' as const } },
+              ],
+            }
+          : {}),
       },
       orderBy: { updatedAt: 'desc' },
       include: {

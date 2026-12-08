@@ -44,9 +44,12 @@ export class TicketsController {
   constructor(private readonly tickets: TicketsService) {}
 
   @Post()
-  @ApiOperation({ summary: 'Create a ticket' })
+  @UseGuards(RolesGuard)
+  @Roles(['USER']) // only customers create tickets; SUPPORT answers them
+  @ApiOperation({ summary: 'Create a ticket (customer only)' })
   @ApiZodBody(createTicketSchema)
   @ApiResponse({ status: 201, description: 'Ticket created' })
+  @ApiResponse({ status: 403, description: 'SUPPORT cannot create tickets' })
   create(
     @CurrentUser() user: PublicUser,
     @Body(new ZodValidationPipe(createTicketSchema)) dto: CreateTicketDto,
@@ -57,6 +60,11 @@ export class TicketsController {
   @Get()
   @ApiOperation({ summary: 'List tickets (USER: own, SUPPORT: all)' })
   @ApiQuery({ name: 'status', required: false, enum: TicketStatus })
+  @ApiQuery({
+    name: 'search',
+    required: false,
+    description: 'Case-insensitive search in title and description',
+  })
   @ApiQuery({ name: 'category', required: false, enum: TicketCategory })
   findAll(
     @CurrentUser() user: PublicUser,

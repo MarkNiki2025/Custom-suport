@@ -11,10 +11,17 @@ export const updateTicketStatusSchema = z.object({
   status: z.enum(TicketStatus),
 });
 
-// Optional filters: GET /tickets?status=OPEN&category=TECHNICAL
+// Optional filters: GET /tickets?status=OPEN&search=login&category=TECHNICAL
 export const listTicketsQuerySchema = z.object({
   status: z.enum(TicketStatus).optional(),
   category: z.enum(TicketCategory).optional(),
+  // Empty "?search=" is treated as no search
+  search: z
+    .string()
+    .trim()
+    .max(200)
+    .optional()
+    .transform((value) => value || undefined),
 });
 
 export type CreateTicketDto = z.infer<typeof createTicketSchema>;
