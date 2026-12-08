@@ -16,9 +16,14 @@ export function useTicketsQuery(filters: TicketFilters = {}) {
   });
 }
 
-export function useTicketQuery(id: string) {
+type Options = {
+  refetchInterval?: number | false; // set to poll for status changes
+};
+
+export function useTicketQuery(id: string, options: Options = {}) {
   return useQuery({
     queryKey: ticketKeys.detail(id),
     queryFn: () => getTicket(id),
+    ...options,
   });
 }

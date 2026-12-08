@@ -6,9 +6,14 @@ export const messageKeys = {
   list: (ticketId: string) => [...messageKeys.all, ticketId] as const,
 };
 
-export function useMessagesQuery(ticketId: string) {
+type Options = {
+  refetchInterval?: number | false; // set to poll for new messages
+};
+
+export function useMessagesQuery(ticketId: string, options: Options = {}) {
   return useQuery({
     queryKey: messageKeys.list(ticketId),
     queryFn: () => getMessages(ticketId),
+    ...options,
   });
 }

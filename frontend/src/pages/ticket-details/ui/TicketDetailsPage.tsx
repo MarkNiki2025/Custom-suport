@@ -8,6 +8,7 @@ import {
 } from "@/entities/ticket";
 import { useMeQuery } from "@/entities/user";
 import { TicketStatusSelect } from "@/features/change-ticket-status";
+import { POLL_INTERVAL_MS } from "@/shared/config";
 import { formatDateTime } from "@/shared/lib";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, PageLoader } from "@/shared/ui";
 import { TicketChat } from "@/widgets/ticket-chat";
@@ -15,11 +16,17 @@ import { TicketChat } from "@/widgets/ticket-chat";
 export function TicketDetailsPage() {
   const { id } = useParams<{ id: string }>();
   const { data: me } = useMeQuery();
-  const { data: ticket, isPending, error } = useTicketQuery(id);
+  // Poll so the customer sees status changes made by support without reloading
+  const { data: ticket, isPending, error } = useTicketQuery(id, {
+    refetchInterval: POLL_INTERVAL_MS,
+  });
 
   if (isPending) return <PageLoader />;
-  // 404 from the backend: ticket doesn't exist or belongs to someone else
-  if (error) return <p className="text-sm text-destructive">{error.message}</p>;
+  // No data: 404 from the backend (ticket doesn't exist or belongs to someone else).
+  // A failed background poll keeps showing the last loaded ticket
+  if (!ticket) {
+    return <p className="text-sm text-destructive">{error?.message ?? "Звернення не знайдено"}</p>;
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -42,7 +49,7 @@ export function TicketDetailsPage() {
         </CardContent>
       </Card>
 
-      <TicketChat ticketId={ticket.id} />
+      <TicketChat ticketId={ticket.id} isClosed={ticket.status === "CLOSED"} />
     </div>
   );
 }
