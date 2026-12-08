@@ -5,8 +5,9 @@ import {
 } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type { LoginDto, RegisterDto } from './auth.schemas.js';
 import type { PublicUser } from './auth.types.js';
+import type { LoginDto } from './dto/login.dto.js';
+import type { RegisterDto } from './dto/register.dto.js';
 
 const SALT_ROUNDS = 10;
 

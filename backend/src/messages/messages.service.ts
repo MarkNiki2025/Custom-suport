@@ -3,7 +3,7 @@ import type { PublicUser } from '../auth/auth.types.js';
 import { authorSelect } from '../common/author.select.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { TicketsService } from '../tickets/tickets.service.js';
-import type { CreateMessageDto } from './messages.schemas.js';
+import type { CreateMessageDto } from './dto/create-message.dto.js';
 
 @Injectable()
 export class MessagesService {

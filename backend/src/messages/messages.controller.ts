@@ -16,12 +16,7 @@ import {
 import { AuthGuard } from '../auth/auth.guard.js';
 import type { PublicUser } from '../auth/auth.types.js';
 import { CurrentUser } from '../auth/current-user.decorator.js';
-import { ApiZodBody } from '../common/swagger.js';
-import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
-import {
-  createMessageSchema,
-  type CreateMessageDto,
-} from './messages.schemas.js';
+import { CreateMessageDto } from './dto/create-message.dto.js';
 import { MessagesService } from './messages.service.js';
 
 // Messages are nested under a ticket: /tickets/:ticketId/messages
@@ -45,12 +40,11 @@ export class MessagesController {
 
   @Post()
   @ApiOperation({ summary: 'Add a message to a ticket' })
-  @ApiZodBody(createMessageSchema)
   @ApiResponse({ status: 400, description: 'Empty message or ticket is closed' })
   create(
     @CurrentUser() user: PublicUser,
     @Param('ticketId', ParseUUIDPipe) ticketId: string,
-    @Body(new ZodValidationPipe(createMessageSchema)) dto: CreateMessageDto,
+    @Body() dto: CreateMessageDto,
   ) {
     return this.messages.create(user, ticketId, dto);
   }

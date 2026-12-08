@@ -2,11 +2,9 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import type { PublicUser } from '../auth/auth.types.js';
 import { authorSelect } from '../common/author.select.js';
 import { PrismaService } from '../prisma/prisma.service.js';
-import type {
-  CreateTicketDto,
-  ListTicketsQuery,
-  UpdateTicketStatusDto,
-} from './tickets.schemas.js';
+import type { CreateTicketDto } from './dto/create-ticket.dto.js';
+import type { ListTicketsQueryDto } from './dto/list-tickets-query.dto.js';
+import type { UpdateTicketStatusDto } from './dto/update-ticket-status.dto.js';
 
 const isSupport = (user: PublicUser) => user.role === 'SUPPORT';
 
@@ -16,13 +14,18 @@ export class TicketsService {
 
   create(user: PublicUser, dto: CreateTicketDto) {
     return this.prisma.ticket.create({
-      data: { ...dto, authorId: user.id },
+      data: {
+        title: dto.title,
+        description: dto.description,
+        category: dto.category,
+        authorId: user.id,
+      },
       include: { author: { select: authorSelect } },
     });
   }
 
   // USER sees only own tickets, SUPPORT sees all of them
-  findAll(user: PublicUser, query: ListTicketsQuery) {
+  findAll(user: PublicUser, query: ListTicketsQueryDto) {
     return this.prisma.ticket.findMany({
       where: {
         status: query.status,
@@ -30,10 +33,7 @@ export class TicketsService {
         ...(isSupport(user) ? {} : { authorId: user.id }),
         ...(query.search
           ? {
-              OR: [
-                { title: { contains: query.search, mode: 'insensitive' as const } },
-                { description: { contains: query.search, mode: 'insensitive' as const } },
-              ],
+              title: { contains: query.search, mode: 'insensitive' as const },
             }
           : {}),
       },

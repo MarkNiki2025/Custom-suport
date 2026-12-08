@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
@@ -12,6 +13,13 @@ async function bootstrap() {
 
   // Parse cookies so the auth guard can read the HttpOnly token
   app.use(cookieParser());
+
+  // Validate every request body/query against its DTO class (class-validator):
+  // whitelist drops unknown fields, forbidNonWhitelisted rejects them with 400,
+  // transform turns plain JSON into DTO instances and runs @Transform helpers
+  app.useGlobalPipes(
+    new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+  );
 
   // Allow the Next.js frontend to send cookies with its requests
   app.enableCors({

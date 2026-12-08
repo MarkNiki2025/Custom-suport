@@ -15,23 +15,17 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Response } from 'express';
-import { ApiZodBody } from '../common/swagger.js';
-import { ZodValidationPipe } from '../common/zod-validation.pipe.js';
 import {
   AUTH_COOKIE,
   AUTH_TTL_SECONDS,
   authCookieOptions,
 } from './auth.constants.js';
 import { AuthGuard } from './auth.guard.js';
-import {
-  loginSchema,
-  registerSchema,
-  type LoginDto,
-  type RegisterDto,
-} from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
 import type { PublicUser } from './auth.types.js';
 import { CurrentUser } from './current-user.decorator.js';
+import { LoginDto } from './dto/login.dto.js';
+import { RegisterDto } from './dto/register.dto.js';
 import { TokenService } from './token.service.js';
 
 @ApiTags('auth')
@@ -44,12 +38,11 @@ export class AuthController {
 
   @Post('register')
   @ApiOperation({ summary: 'Register a new user (role USER) and set the auth cookie' })
-  @ApiZodBody(registerSchema)
   @ApiResponse({ status: 201, description: 'User created, cookie set' })
   @ApiResponse({ status: 400, description: 'Validation failed' })
   @ApiResponse({ status: 409, description: 'Email already taken' })
   async register(
-    @Body(new ZodValidationPipe(registerSchema)) dto: RegisterDto,
+    @Body() dto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<PublicUser> {
     const user = await this.auth.register(dto);
@@ -59,12 +52,11 @@ export class AuthController {
 
   @Post('login')
   @ApiOperation({ summary: 'Log in and set the auth cookie' })
-  @ApiZodBody(loginSchema)
   @ApiResponse({ status: 200, description: 'Logged in, cookie set' })
   @ApiResponse({ status: 401, description: 'Invalid email or password' })
   @HttpCode(HttpStatus.OK)
   async login(
-    @Body(new ZodValidationPipe(loginSchema)) dto: LoginDto,
+    @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ): Promise<PublicUser> {
     const user = await this.auth.login(dto);
