@@ -22,10 +22,8 @@ enum TicketStatus {
 }
 
 enum TicketCategory {
-  GENERAL
   TECHNICAL
   BILLING
-  ACCOUNT
   OTHER
 }
 
@@ -45,7 +43,7 @@ model Ticket {
   id          String         @id @default(uuid())
   title       String
   description String
-  category    TicketCategory @default(GENERAL)
+  category    TicketCategory
   status      TicketStatus   @default(OPEN)
   authorId    String
   createdAt   DateTime       @default(now())

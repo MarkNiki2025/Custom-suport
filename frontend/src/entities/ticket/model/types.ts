@@ -1,13 +1,7 @@
 export const TICKET_STATUSES = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 
-export const TICKET_CATEGORIES = [
-  "GENERAL",
-  "TECHNICAL",
-  "BILLING",
-  "ACCOUNT",
-  "OTHER",
-] as const;
+export const TICKET_CATEGORIES = ["TECHNICAL", "BILLING", "OTHER"] as const;
 export type TicketCategory = (typeof TICKET_CATEGORIES)[number];
 
 export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
@@ -18,10 +12,8 @@ export const TICKET_STATUS_LABELS: Record<TicketStatus, string> = {
 };
 
 export const TICKET_CATEGORY_LABELS: Record<TicketCategory, string> = {
-  GENERAL: "Загальне",
-  TECHNICAL: "Технічне",
+  TECHNICAL: "Технічна проблема",
   BILLING: "Оплата",
-  ACCOUNT: "Акаунт",
   OTHER: "Інше",
 };
 
@@ -47,5 +39,5 @@ export type Ticket = {
 export type TicketFilters = {
   status?: TicketStatus;
   category?: TicketCategory;
-  search?: string; // searches title and description
+  search?: string; // case-insensitive search by title
 };
