@@ -1,10 +1,12 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { PublicUser } from '../../auth/auth.types.js';
 import { authorSelect } from '../../common/author.select.js';
+import type { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import type { CreateTicketDto } from '../dto/create-ticket.dto.js';
 import type { ListTicketsQueryDto } from '../dto/list-tickets-query.dto.js';
 import type { UpdateTicketStatusDto } from '../dto/update-ticket-status.dto.js';
+import { DEFAULT_PAGE_SIZE } from '../tickets.constants.js';
 
 const isSupport = (user: PublicUser) => user.role === 'SUPPORT';
 
@@ -24,25 +26,34 @@ export class TicketsService {
     });
   }
 
-  // USER sees only own tickets, SUPPORT sees all of them
-  findAll(user: PublicUser, query: ListTicketsQueryDto) {
-    return this.prisma.ticket.findMany({
-      where: {
-        status: query.status,
-        category: query.category,
-        ...(isSupport(user) ? {} : { authorId: user.id }),
-        ...(query.search
-          ? {
-              title: { contains: query.search, mode: 'insensitive' as const },
-            }
-          : {}),
-      },
-      orderBy: { updatedAt: 'desc' },
-      include: {
-        author: { select: authorSelect },
-        _count: { select: { messages: true } },
-      },
-    });
+  // USER sees only own tickets, SUPPORT sees all of them. Returns one page + total count
+  async findAll(user: PublicUser, query: ListTicketsQueryDto) {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? DEFAULT_PAGE_SIZE;
+
+    const where: Prisma.TicketWhereInput = {
+      status: query.status,
+      category: query.category,
+      ...(isSupport(user) ? {} : { authorId: user.id }),
+      ...(query.search ? { title: { contains: query.search, mode: 'insensitive' } } : {}),
+    };
+
+    // Page and total count in one transaction, so they are consistent with each other
+    const [items, total] = await this.prisma.$transaction([
+      this.prisma.ticket.findMany({
+        where,
+        orderBy: { updatedAt: 'desc' },
+        include: {
+          author: { select: authorSelect },
+          _count: { select: { messages: true } },
+        },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      this.prisma.ticket.count({ where }),
+    ]);
+
+    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
   // Returns 404 (not 403) for someone else's ticket, so its existence isn't revealed

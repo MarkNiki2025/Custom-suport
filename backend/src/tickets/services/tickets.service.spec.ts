@@ -2,6 +2,7 @@ import { NotFoundException } from '@nestjs/common';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PrismaService } from '../../prisma/prisma.service.js';
 import { customer, otherCustomer, support } from '../../test-utils/fixtures.js';
+import { DEFAULT_PAGE_SIZE } from '../tickets.constants.js';
 import { TicketsService } from './tickets.service.js';
 
 const ticketOf = (authorId: string) => ({
@@ -13,46 +14,83 @@ const ticketOf = (authorId: string) => ({
 
 describe('TicketsService — access rules', () => {
   const prisma = {
-    ticket: { findMany: vi.fn(), findUnique: vi.fn(), update: vi.fn(), create: vi.fn() },
+    ticket: {
+      findMany: vi.fn(),
+      findUnique: vi.fn(),
+      update: vi.fn(),
+      create: vi.fn(),
+      count: vi.fn(),
+    },
+    $transaction: vi.fn(),
   };
   const service = new TicketsService(prisma as unknown as PrismaService);
 
+  // `where` passed to findMany in the last findAll() call
+  const lastWhere = () => prisma.ticket.findMany.mock.calls[0][0].where;
+
   beforeEach(() => {
     vi.resetAllMocks();
+    // $transaction([a, b]) simply awaits both queries
+    prisma.$transaction.mockImplementation((queries: Promise<unknown>[]) => Promise.all(queries));
+    prisma.ticket.findMany.mockResolvedValue([]);
+    prisma.ticket.count.mockResolvedValue(0);
   });
 
   describe('findAll (GET /tickets)', () => {
     it('limits a customer to own tickets', async () => {
-      prisma.ticket.findMany.mockResolvedValue([]);
       await service.findAll(customer, {});
-
-      const { where } = prisma.ticket.findMany.mock.calls[0][0];
-      expect(where.authorId).toBe(customer.id);
+      expect(lastWhere().authorId).toBe(customer.id);
     });
 
     it('does not limit SUPPORT by author', async () => {
-      prisma.ticket.findMany.mockResolvedValue([]);
       await service.findAll(support, {});
-
-      const { where } = prisma.ticket.findMany.mock.calls[0][0];
-      expect(where).not.toHaveProperty('authorId');
+      expect(lastWhere()).not.toHaveProperty('authorId');
     });
 
     it('applies the status filter and case-insensitive title search', async () => {
-      prisma.ticket.findMany.mockResolvedValue([]);
       await service.findAll(support, { status: 'OPEN', search: 'оплата' });
 
-      const { where } = prisma.ticket.findMany.mock.calls[0][0];
-      expect(where.status).toBe('OPEN');
-      expect(where.title).toEqual({ contains: 'оплата', mode: 'insensitive' });
+      expect(lastWhere().status).toBe('OPEN');
+      expect(lastWhere().title).toEqual({ contains: 'оплата', mode: 'insensitive' });
     });
 
     it('keeps the author restriction for a customer even with filters', async () => {
-      prisma.ticket.findMany.mockResolvedValue([]);
       await service.findAll(customer, { status: 'OPEN', search: 'x' });
+      expect(lastWhere().authorId).toBe(customer.id);
+    });
 
-      const { where } = prisma.ticket.findMany.mock.calls[0][0];
-      expect(where.authorId).toBe(customer.id);
+    it('counts total with the same filter (a customer never sees the total of all tickets)', async () => {
+      await service.findAll(customer, {});
+      expect(prisma.ticket.count).toHaveBeenCalledWith({ where: lastWhere() });
+    });
+  });
+
+  describe('findAll pagination', () => {
+    it('uses page 1 and the default page size when not given', async () => {
+      const result = await service.findAll(support, {});
+
+      const args = prisma.ticket.findMany.mock.calls[0][0];
+      expect(args.skip).toBe(0);
+      expect(args.take).toBe(DEFAULT_PAGE_SIZE);
+      expect(result).toMatchObject({ page: 1, limit: DEFAULT_PAGE_SIZE });
+    });
+
+    it('skips previous pages and returns the page count', async () => {
+      prisma.ticket.findMany.mockResolvedValue([ticketOf(customer.id)]);
+      prisma.ticket.count.mockResolvedValue(25);
+
+      const result = await service.findAll(support, { page: 3, limit: 10 });
+
+      const args = prisma.ticket.findMany.mock.calls[0][0];
+      expect(args.skip).toBe(20);
+      expect(args.take).toBe(10);
+      expect(result).toEqual({
+        items: [ticketOf(customer.id)],
+        total: 25,
+        page: 3,
+        limit: 10,
+        totalPages: 3,
+      });
     });
   });
 

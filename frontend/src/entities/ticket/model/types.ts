@@ -27,4 +27,15 @@ export type TicketFilters = {
   status?: TicketStatus;
   category?: TicketCategory;
   search?: string; // case-insensitive search by title
+  page?: number; // 1-based
+  limit?: number; // tickets per page
+};
+
+// One page of GET /tickets
+export type PaginatedTickets = {
+  items: Ticket[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 };

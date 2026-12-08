@@ -1,4 +1,5 @@
 export type {
+  PaginatedTickets,
   Ticket,
   TicketAuthor,
   TicketCategory,

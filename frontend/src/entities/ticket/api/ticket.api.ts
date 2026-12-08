@@ -1,9 +1,11 @@
 import { http, toQueryString } from "@/shared/api";
 import type { CreateTicketDto, UpdateTicketStatusDto } from "../model/schemas";
-import type { Ticket, TicketFilters } from "../model/types";
+import type { PaginatedTickets, Ticket, TicketFilters } from "../model/types";
 
-export const getTickets = (filters: TicketFilters = {}) =>
-  http<Ticket[]>(`/tickets${toQueryString(filters)}`);
+export const getTickets = ({ page, limit, ...filters }: TicketFilters = {}) =>
+  http<PaginatedTickets>(
+    `/tickets${toQueryString({ ...filters, page: page?.toString(), limit: limit?.toString() })}`,
+  );
 
 export const getTicket = (id: string) => http<Ticket>(`/tickets/${id}`);
 
