@@ -23,5 +23,7 @@ export {
 } from "./field";
 export { Input } from "./input";
 export { Label } from "./label";
+export { NativeSelect } from "./native-select";
 export { PageLoader } from "./page-loader";
 export { Separator } from "./separator";
+export { Textarea } from "./textarea";
