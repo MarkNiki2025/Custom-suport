@@ -23,7 +23,7 @@ docker compose up -d        # PostgreSQL на localhost:5400
 
 ```bash
 cd backend
-cp .env.example .env        # встав свій JWT_SECRET: openssl rand -hex 32
+cp .env.example .env.development   # встав свій JWT_SECRET: openssl rand -hex 32
 npm install
 npx prisma migrate deploy   # створює таблиці
 npx prisma generate         # генерує Prisma Client
@@ -41,7 +41,7 @@ npm install
 npm run dev
 ```
 
-За замовчуванням фронтенд звертається до бекенду на `http://localhost:4000`. Іншу адресу можна задати в `frontend/.env.local` (приклад у `frontend/.env.example`).
+За замовчуванням фронтенд звертається до бекенду на `http://localhost:4000`. Іншу адресу можна задати в `frontend/.env.development` (шаблон у `frontend/.env.example`).
 
 ---
 
@@ -49,7 +49,7 @@ npm run dev
 
 | Роль | Email | Пароль | Як з'являється |
 |---|---|---|---|
-| Support | `support@example.com` | `support123` | `npx prisma db seed` (значення з `backend/.env`, змінні `SUPPORT_*`) |
+| Support | `support@example.com` | `support123` | `npx prisma db seed` (значення з `backend/.env.development`, змінні `SUPPORT_*`) |
 | Customer | будь-який | від 8 символів | реєстрація на `/register` |
 
 Реєстрація завжди створює Customer. Support додається тільки через seed.
@@ -143,7 +143,9 @@ Frontend побудований за ідеями **Feature-Sliced Design**: ш�
 
 ## Змінні оточення
 
-**`backend/.env`** (шаблон у `backend/.env.example`)
+Env-файли розділені за середовищами: **`.env.development`** (`npm run dev` / `start:dev`, а також Prisma й seed) і **`.env.production`** (`npm run build`/`start` на фронтенді, `start:prod` на бекенді). У git потрапляє лише шаблон `.env.example`.
+
+**Backend** (`backend/.env.development`, `backend/.env.production`)
 
 | Змінна | Призначення |
 |---|---|
@@ -153,7 +155,9 @@ Frontend побудований за ідеями **Feature-Sliced Design**: ш�
 | `PORT` | порт бекенду (за замовчуванням 4000) |
 | `SUPPORT_EMAIL`, `SUPPORT_PASSWORD`, `SUPPORT_NAME` | Support-користувач для seed |
 
-**`frontend`**: `NEXT_PUBLIC_API_URL` — адреса бекенду. Значення для production лежить у `.env.production`, а локальні перевизначення в `.env.local` (шаблон у `.env.example`).
+**Frontend** (`frontend/.env.development`, `frontend/.env.production`): `NEXT_PUBLIC_API_URL` — адреса бекенду. Якщо файлу немає, використовується `http://localhost:4000`.
+
+Prisma-команди за замовчуванням беруть `.env.development`. Для production: `NODE_ENV=production npx prisma migrate deploy`.
 
 ---
 

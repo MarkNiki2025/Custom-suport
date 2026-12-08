@@ -32,7 +32,8 @@ yarn-error.log*
 
 # env files: .env.development / .env.production / .env.example hold only public values
 # and are committed; local overrides (.env.local, .env.*.local) stay out of git
-.env*.local
+.env.production
+.env.development
 
 # vercel
 .vercel
