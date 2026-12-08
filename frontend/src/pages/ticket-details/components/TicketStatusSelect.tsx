@@ -1,33 +1,38 @@
 "use client";
 
-import { useState } from "react";
-import { NativeSelect } from "@/components";
-import type { TicketStatus } from "@/entities/ticket";
+import { Label, NativeSelect } from "@/components";
+import { TICKET_STATUSES, TICKET_STATUS_LABELS, type TicketStatus } from "@/entities/ticket";
 import { useChangeTicketStatus } from "@/features/change-ticket-status";
 
-// TODO: build the status select (render only for SUPPORT)
-// - options: TICKET_STATUSES with TICKET_STATUS_LABELS from @/entities/ticket
-// - on change: useChangeTicketStatus(ticketId).mutate(newStatus)
-export function TicketStatusSelect({
-  ticketId,
-  status,
-}: {
+type Props = {
   ticketId: string;
-  status: TicketStatus;
-}) {
-  const [value,setValue] = useState("");
-  function changeStatus() {
+  status: TicketStatus; // current status from the server
+};
 
-  }
-  const a = useChangeTicketStatus(ticketId);
+// Rendered only for SUPPORT (checked in TicketDetailsPage; backend checks it too)
+export function TicketStatusSelect({ ticketId, status }: Props) {
+  const changeStatus = useChangeTicketStatus(ticketId);
+
   return (
-    <p className="text-sm text-muted-foreground" data-ticket-id={ticketId}>
-      <NativeSelect value={value} onChange={(e) => setValue(e.target.value)}>
-        <option value="OPEN">Відкрите</option>
-        <option value="IN_PROGRESS">В роботі</option>
-        <option value="RESOLVED">Вирішене</option>
-        <option value="CLOSED">Закрите</option>
-      </NativeSelect>
-    </p>
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor="ticket-status">Статус</Label>
+      <div className="w-48">
+        <NativeSelect
+          id="ticket-status"
+          value={status}
+          disabled={changeStatus.isPending}
+          onChange={(e) => changeStatus.mutate(e.target.value as TicketStatus)}
+        >
+          {TICKET_STATUSES.map((s) => (
+            <option key={s} value={s}>
+              {TICKET_STATUS_LABELS[s]}
+            </option>
+          ))}
+        </NativeSelect>
+      </div>
+      {changeStatus.error && (
+        <p className="text-sm text-destructive">Не вдалося змінити статус</p>
+      )}
+    </div>
   );
 }

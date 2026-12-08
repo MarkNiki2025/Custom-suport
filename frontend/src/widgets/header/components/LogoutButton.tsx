@@ -11,6 +11,7 @@ export function LogoutButton() {
 
   return (
     <Button
+      className={"cursor-pointer"}
       variant="outline"
       size="sm"
       disabled={logout.isPending}

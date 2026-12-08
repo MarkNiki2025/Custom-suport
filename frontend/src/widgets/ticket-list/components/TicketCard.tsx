@@ -12,6 +12,7 @@ import { formatDateTime } from "@/shared/lib";
 
 // One ticket in a list; the whole card links to the ticket page
 export function TicketCard({ ticket }: { ticket: Ticket }) {
+  
   return (
     <Link href={routes.ticket(ticket.id)} className="block">
       <Card size="sm" className="transition-colors hover:bg-muted/50">
