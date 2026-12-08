@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: meetspace-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: meetspace
+      POSTGRES_PASSWORD: meetspace
+      POSTGRES_DB: meetspace
+    ports:
+      - "5400:5400"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
