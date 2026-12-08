@@ -13,6 +13,7 @@ import {
 import { POLL_INTERVAL_MS } from "@/constants";
 import { TICKET_CATEGORY_LABELS, useTicketQuery } from "@/entities/ticket";
 import { useMeQuery } from "@/entities/user";
+import { ApiError } from "@/shared/api";
 import { formatDateTime } from "@/shared/lib";
 import { TicketChat } from "@/widgets/ticket-chat";
 import { TicketStatusSelect } from "./TicketStatusSelect";
@@ -31,7 +32,12 @@ export function TicketDetailsPage() {
   // No data: 404 from the backend (ticket doesn't exist or belongs to someone else).
   // A failed background poll keeps showing the last loaded ticket
   if (!ticket) {
-    return <p className="text-sm text-destructive">{error?.message ?? "Звернення не знайдено"}</p>;
+    const notFound = !error || (error instanceof ApiError && error.status === 404);
+    return (
+      <p className="text-sm text-destructive">
+        {notFound ? "Звернення не знайдено" : "Не вдалося завантажити звернення"}
+      </p>
+    );
   }
 
   return (
