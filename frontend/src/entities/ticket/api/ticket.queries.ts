@@ -9,19 +9,20 @@ export const ticketKeys = {
   detail: (id: string) => [...ticketKeys.all, "detail", id] as const,
 };
 
-export function useTicketsQuery(filters: TicketFilters = {}) {
+type Options = {
+  refetchInterval?: number | false; // set to poll for new data
+  enabled?: boolean; // set to false to skip the request (e.g. id is not known yet)
+};
+
+export function useTicketsQuery(filters: TicketFilters = {}, options: Options = {}) {
   return useQuery({
     queryKey: ticketKeys.list(filters),
     queryFn: () => getTickets(filters),
     // While new filters load, keep showing the previous list instead of a loader
     placeholderData: keepPreviousData,
+    ...options,
   });
 }
-
-type Options = {
-  refetchInterval?: number | false; // set to poll for status changes
-  enabled?: boolean; // set to false to skip the request (e.g. id is not known yet)
-};
 
 export function useTicketQuery(id: string, options: Options = {}) {
   return useQuery({

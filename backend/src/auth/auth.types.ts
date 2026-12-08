@@ -10,3 +10,9 @@ export type JwtPayload = {
   sub: string; // user id
   role: User['role'];
 };
+
+// Both tokens of one login session, put into HttpOnly cookies by the controller
+export type Session = {
+  accessToken: string;
+  refreshToken: string;
+};

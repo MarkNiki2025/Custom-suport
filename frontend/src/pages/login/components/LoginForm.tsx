@@ -88,7 +88,7 @@ export function LoginForm() {
           <p className="text-sm text-destructive">{getLoginErrorMessage(login.error)}</p>
         )}
 
-        <Button type="submit" disabled={login.isPending}>
+        <Button type="submit" disabled={login.isPending} className={"cursor-pointer"}>
           {login.isPending ? "Вхід…" : "Увійти"}
         </Button>
 

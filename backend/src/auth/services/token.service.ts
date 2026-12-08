@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { jwtVerify, SignJWT } from 'jose';
-import { AUTH_TTL_SECONDS } from '../auth.constants.js';
+import { ACCESS_TOKEN_TTL_SECONDS } from '../auth.constants.js';
 import type { JwtPayload } from '../auth.types.js';
 
 @Injectable()
@@ -20,7 +20,7 @@ export class TokenService {
       .setProtectedHeader({ alg: 'HS256' })
       .setSubject(payload.sub)
       .setIssuedAt()
-      .setExpirationTime(`${AUTH_TTL_SECONDS}s`)
+      .setExpirationTime(`${ACCESS_TOKEN_TTL_SECONDS}s`)
       .sign(this.secret);
   }
 

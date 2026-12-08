@@ -4,7 +4,7 @@ import { PlusIcon } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { buttonVariants, PageLoader } from "@/components";
-import { routes } from "@/constants";
+import { POLL_INTERVAL_MS, routes } from "@/constants";
 import { useTicketsQuery, type TicketStatus } from "@/entities/ticket";
 import { useMeQuery } from "@/entities/user";
 import { cn, useDebouncedValue } from "@/shared/lib";
@@ -24,10 +24,14 @@ export function TicketsPage() {
   const debouncedSearch = useDebouncedValue(search.trim(), SEARCH_DEBOUNCE_MS);
   const hasFilters = debouncedSearch !== "" || status !== "";
 
-  const { data: tickets, isPending, isFetching, error } = useTicketsQuery({
-    search: debouncedSearch || undefined,
-    status: status || undefined,
-  });
+  const { data: tickets, isPending, isPlaceholderData, error } = useTicketsQuery(
+    {
+      search: debouncedSearch || undefined,
+      status: status || undefined,
+    },
+    // SUPPORT gets new tickets and status changes without reloading the page
+    { refetchInterval: isCustomer ? false : POLL_INTERVAL_MS },
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -66,8 +70,8 @@ export function TicketsPage() {
       ) : null}
 
       {tickets && tickets.length > 0 ? (
-        // Dim the old results while new filters are loading
-        <div className={cn("transition-opacity", isFetching && "opacity-60")}>
+        // Dim the old results only while NEW filters are loading (not on background polling)
+        <div className={cn("transition-opacity", isPlaceholderData && "opacity-60")}>
           <TicketsTable tickets={tickets} showAuthor={!isCustomer} />
         </div>
       ) : null}

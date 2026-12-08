@@ -30,8 +30,9 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# env files: .env.development / .env.production / .env.example hold only public values
+# and are committed; local overrides (.env.local, .env.*.local) stay out of git
+.env*.local
 
 # vercel
 .vercel
