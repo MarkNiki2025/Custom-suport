@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { TicketFilters } from "../model/types";
 import { getTicket, getTickets } from "./ticket.api";
 
@@ -13,11 +13,14 @@ export function useTicketsQuery(filters: TicketFilters = {}) {
   return useQuery({
     queryKey: ticketKeys.list(filters),
     queryFn: () => getTickets(filters),
+    // While new filters load, keep showing the previous list instead of a loader
+    placeholderData: keepPreviousData,
   });
 }
 
 type Options = {
   refetchInterval?: number | false; // set to poll for status changes
+  enabled?: boolean; // set to false to skip the request (e.g. id is not known yet)
 };
 
 export function useTicketQuery(id: string, options: Options = {}) {

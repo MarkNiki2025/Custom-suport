@@ -18,11 +18,13 @@ import { TicketChat } from "@/widgets/ticket-chat";
 import { TicketStatusSelect } from "./TicketStatusSelect";
 
 export function TicketDetailsPage() {
-  const { id } = useParams<{ id: string }>();
+  // useParams() is typed as nullable in this Next.js version, so fall back to ""
+  const id = useParams<{ id: string }>()?.id ?? "";
   const { data: me } = useMeQuery();
   // Poll so the customer sees status changes made by support without reloading
   const { data: ticket, isPending, error } = useTicketQuery(id, {
     refetchInterval: POLL_INTERVAL_MS,
+    enabled: id !== "", // don't request /tickets/ without an id
   });
 
   if (isPending) return <PageLoader />;

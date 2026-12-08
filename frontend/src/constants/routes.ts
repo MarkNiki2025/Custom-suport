@@ -6,5 +6,4 @@ export const routes = {
   tickets: "/tickets",
   newTicket: "/tickets/new",
   ticket: (id: string) => `/tickets/${id}`,
-  dashboard: "/dashboard",
 } as const;

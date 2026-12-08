@@ -18,7 +18,6 @@ export function Header() {
           <Link href={routes.tickets}>Звернення</Link>
           {/* Only customers can create tickets (backend returns 403 for SUPPORT) */}
           {user?.role === "USER" ? <Link href={routes.newTicket}>Нове звернення</Link> : null}
-          {user?.role === "SUPPORT" ? <Link href={routes.dashboard}>Dashboard</Link> : null}
         </nav>
         {user ? (
           <div className="flex items-center gap-3 text-sm">
